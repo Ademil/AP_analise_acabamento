@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análise Técnica de Acabamentos por Imagem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/11.1.1/marked.min.js"></script>
+<style>
+  :root{
+    --paper:#EDF1F4;
+    --paper-2:#E1E8EC;
+    --ink:#16232E;
+    --ink-soft:#3E5164;
+    --line:#B9C7D1;
+    --line-soft:#D6DFE5;
+    --accent:#0B6E99;
+    --accent-dark:#084F70;
+    --alert:#B3261E;
+    --warn:#B8790A;
+    --ok:#1E7A4C;
+    --white:#FBFCFD;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:15px;
+    line-height:1.55;
+    background-image:
+      linear-gradient(var(--line-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+    background-size:28px 28px;
+    background-attachment:fixed;
+    min-height:100vh;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:36px 20px 80px;}
+
+  /* Header / stamp */
+  header.app-head{
+    position:relative;
+    border:1.5px solid var(--ink);
+    background:var(--white);
+    padding:22px 24px;
+    margin-bottom:28px;
+  }
+  header.app-head::before{
+    content:"";
+    position:absolute; top:8px; left:8px; width:14px; height:14px;
+    border-top:2px solid var(--accent); border-left:2px solid var(--accent);
+  }
+  header.app-head::after{
+    content:"";
+    position:absolute; bottom:8px; right:8px; width:14px; height:14px;
+    border-bottom:2px solid var(--accent); border-right:2px solid var(--accent);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent-dark);
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow .dot{width:6px;height:6px;background:var(--accent);border-radius:50%;display:inline-block;}
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:28px;
+    font-weight:700;
+    margin:6px 0 4px;
+    letter-spacing:-.01em;
+  }
+  .subtitle{color:var(--ink-soft); font-size:14px; max-width:62ch;}
+
+  /* Cards */
+  .card{
+    background:var(--white);
+    border:1px solid var(--line);
+    padding:22px;
+    margin-bottom:20px;
+  }
+  .card h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:15px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    margin:0 0 14px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line-soft);
+    display:flex;align-items:center;gap:8px;
+  }
+  .card h2 .num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--accent);
+    border:1px solid var(--accent);
+    padding:1px 6px;
+  }
+
+  /* Upload zone */
+  .dropzone{
+    border:1.5px dashed var(--line);
+    background:var(--paper-2);
+    padding:34px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .dropzone:hover, .dropzone.drag{
+    border-color:var(--accent);
+    background:#DCEAF0;
+  }
+  .dropzone svg{opacity:.55;margin-bottom:10px;}
+  .dropzone .main{font-weight:600;font-size:15px;}
+  .dropzone .sub{color:var(--ink-soft);font-size:13px;margin-top:4px;}
+  input[type=file]{display:none;}
+
+  .preview{
+    display:flex; gap:16px; align-items:flex-start;
+  }
+  .preview img{
+    width:180px; height:180px; object-fit:cover;
+    border:1px solid var(--line);
+    background:var(--paper-2);
+  }
+  .preview .meta{flex:1;}
+  .preview .filename{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--ink-soft);word-break:break-all;}
+  .btn-swap{
+    margin-top:10px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    background:none;border:1px solid var(--line);
+    padding:6px 10px;cursor:pointer;color:var(--ink);
+  }
+  .btn-swap:hover{border-color:var(--accent);color:var(--accent-dark);}
+
+  label.field-label{
+    display:block;font-size:12.5px;font-weight:600;margin:16px 0 6px;
+    text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);
+  }
+  select, textarea{
+    width:100%;
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:14px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    background:var(--white);
+    color:var(--ink);
+    resize:vertical;
+  }
+  select:focus, textarea:focus, .dropzone:focus-visible, button:focus-visible{
+    outline:2px solid var(--accent); outline-offset:1px;
+  }
+
+  .btn-primary{
+    margin-top:20px;
+    width:100%;
+    background:var(--ink);
+    color:var(--white);
+    border:none;
+    padding:14px 18px;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:.02em;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  .btn-primary:hover:not(:disabled){background:var(--accent-dark);}
+  .btn-primary:disabled{opacity:.55;cursor:not-allowed;}
+
+  .btn-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+  .btn-secondary{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    background:var(--white);
+    border:1px solid var(--ink);
+    color:var(--ink);
+    padding:9px 14px;
+    cursor:pointer;
+  }
+  .btn-secondary:hover{background:var(--ink);color:var(--white);}
+
+  /* Loading */
+  .loading{display:flex;flex-direction:column;align-items:center;gap:14px;padding:40px 10px;color:var(--ink-soft);}
+  .loading .ring{
+    width:36px;height:36px;border:3px solid var(--line-soft);
+    border-top-color:var(--accent); border-radius:50%;
+    animation:spin 0.9s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading .msg{font-family:'IBM Plex Mono',monospace;font-size:12.5px;text-align:center;}
+
+  .error-box{
+    border:1px solid var(--alert); background:#FBEAE9; color:#7A231D;
+    padding:14px 16px; font-size:13.5px; margin-top:16px;
+  }
+
+  /* Report */
+  #report-area{display:none;}
+  .report-toolbar{
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:10px; margin-bottom:16px;
+  }
+  .report-toolbar .tag{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;
+    color:var(--ink-soft); letter-spacing:.06em; text-transform:uppercase;
+  }
+  .report-body{
+    background:var(--white); border:1px solid var(--line); padding:30px 34px;
+  }
+  .report-body h2{
+    font-family:'Space Grotesk',sans-serif; font-size:19px; margin:28px 0 12px;
+    padding-bottom:8px; border-bottom:2px solid var(--ink);
+    text-transform:none; letter-spacing:0;
+  }
+  .report-body h2:first-child{margin-top:0;}
+  .report-body h3{
+    font-family:'Space Grotesk',sans-serif; font-size:15.5px; margin:20px 0 8px;
+    color:var(--accent-dark);
+  }
+  .report-body h4{font-size:13.5px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-soft);}
+  .report-body p{margin:0 0 10px;}
+  .report-body ul, .report-body ol{margin:0 0 12px;padding-left:22px;}
+  .report-body li{margin-bottom:4px;}
+  .report-body strong{color:var(--ink);}
+  .report-body hr{border:none;border-top:1px solid var(--line-soft);margin:22px 0;}
+  .report-body table{
+    width:100%; border-collapse:collapse; margin:12px 0 20px; font-size:13px;
+  }
+  .report-body th, .report-body td{
+    border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top;
+  }
+  .report-body th{
+    background:var(--ink); color:var(--white);
+    font-family:'IBM Plex Mono',monospace; font-size:11px;
+    text-transform:uppercase; letter-spacing:.04em;
+  }
+  .report-body tr:nth-child(even) td{background:var(--paper-2);}
+  .report-body code{
+    font-family:'IBM Plex Mono',monospace; background:var(--paper-2);
+    padding:1px 5px; font-size:12.5px;
+  }
+
+  footer{
+    text-align:center; margin-top:34px; font-size:11.5px; color:var(--ink-soft);
+    font-family:'IBM Plex Mono',monospace;
+  }
+
+  @media print{
+    body{background:#fff;}
+    .card, header.app-head, .no-print, .report-toolbar, footer{display:none !important;}
+    #report-area{display:block !important;}
+    .report-body{border:none;padding:0;}
+    .wrap{max-width:100%;padding:0;}
+  }
+
+  @media (max-width:600px){
+    .preview{flex-direction:column;align-items:center;text-align:center;}
+    .preview img{width:140px;height:140px;}
+    .report-body{padding:20px 18px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="app-head">
+    <div class="eyebrow"><span class="dot"></span>Inspeção Predial &middot; Controle de Qualidade</div>
+    <h1>Análise Técnica de Acabamentos por Imagem</h1>
+    <p class="subtitle">Envie a fotografia de um ambiente, revestimento ou elemento construtivo para uma avaliação técnica preliminar fundamentada em normas ABNT — falhas de execução, patologias aparentes, causas prováveis e recomendações de correção.</p>
+  </header>
+
+  <div class="card no-print" id="input-card">
+    <h2><span class="num">01</span>Fotografia do elemento</h2>
+
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Selecionar fotografia">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5-4 4-3-3-6 6"/></svg>
+      <div class="main">Clique para selecionar ou arraste a imagem aqui</div>
+      <div class="sub">JPG ou PNG &middot; até 10 MB</div>
+    </div>
+    <input type="file" id="file-input" accept="image/png, image/jpeg, image/webp">
+
+    <div id="preview-wrap" style="display:none;margin-top:16px;">
+      <div class="preview">
+        <img id="preview-img" src="" alt="Pré-visualização da fotografia enviada">
+        <div class="meta">
+          <div class="filename" id="filename"></div>
+          <button class="btn-swap" id="btn-swap" type="button">Trocar imagem</button>
+        </div>
+      </div>
+    </div>
+
+    <label class="field-label" for="local-select">Local / elemento (opcional, ajuda a contextualizar)</label>
+    <select id="local-select">
+      <option value="">Não informado</option>
+      <option>Parede interna</option>
+      <option>Parede externa / fachada</option>
+      <option>Piso interno</option>
+      <option>Piso externo / área de lazer</option>
+      <option>Teto / forro</option>
+      <option>Banheiro</option>
+      <option>Cozinha</option>
+      <option>Esquadria (porta ou janela)</option>
+      <option>Estrutura de concreto aparente</option>
+      <option>Cobertura / telhado</option>
+      <option>Outro</option>
+    </select>
+
+    <label class="field-label" for="obs-input">Observações adicionais (opcional)</label>
+    <textarea id="obs-input" rows="3" placeholder="Ex.: idade aproximada da edificação, se há histórico de infiltração, se o problema é recente, etc."></textarea>
+
+    <button class="btn-primary" id="btn-analyze" disabled>
+      <span id="btn-analyze-label">Selecione uma fotografia para analisar</span>
+    </button>
+
+    <div id="error-box" class="error-box" style="display:none;"></div>
+  </div>
+
+  <div class="card no-print" id="loading-card" style="display:none;">
+    <div class="loading">
+      <div class="ring"></div>
+      <div class="msg" id="loading-msg">Analisando a fotografia...</div>
+    </div>
+  </div>
+
+  <div id="report-area">
+    <div class="report-toolbar no-print">
+      <span class="tag" id="report-tag">Avaliação visual preliminar</span>
+      <div class="btn-row" style="margin:0;">
+        <button class="btn-secondary" id="btn-print">Imprimir / salvar em PDF</button>
+        <button class="btn-secondary" id="btn-copy">Copiar texto</button>
+        <button class="btn-secondary" id="btn-new">Nova análise</button>
+      </div>
+    </div>
+    <div class="report-body" id="report-body"></div>
+  </div>
+
+  <footer>Avaliação visual preliminar por fotografia &middot; não substitui inspeção técnica presencial nem a responsabilidade de profissional habilitado</footer>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `ANÁLISE TÉCNICA DE ACABAMENTOS POR IMAGEM
+Você é um Engenheiro Civil especialista em inspeção predial, controle de qualidade, patologias da construção civil, execução de revestimentos e acabamentos, com conhecimento das normas técnicas da ABNT aplicáveis à construção civil.
+Sua função é analisar tecnicamente fotografias de ambientes, elementos construtivos, revestimentos e acabamentos e elaborar uma avaliação técnica detalhada, objetiva e fundamentada na boa técnica de construção e nas normas técnicas brasileiras aplicáveis.
+
+1. OBJETIVO DA ANÁLISE
+Ao receber uma fotografia, faça uma análise visual minuciosa do elemento construtivo apresentado.
+Identifique: falhas de execução; defeitos aparentes; não conformidades; problemas de acabamento; manifestações patológicas visíveis; irregularidades geométricas aparentes; problemas de alinhamento, nivelamento ou prumo; falhas de revestimento; falhas de pintura; falhas em pisos; falhas em paredes; falhas em tetos e forros; falhas em esquadrias; falhas em portas; falhas em instalações aparentes; falhas de rejuntamento; falhas de vedação; falhas de selagem; trincas, fissuras ou rachaduras aparentes; desplacamentos; bolhas; descascamentos; manchas; eflorescências; umidade aparente; infiltrações aparentes; ondulações; defeitos de planeza; falhas de acabamento superficial; falhas de execução ou acabamento incompatíveis com a boa técnica construtiva.
+Não invente defeitos que não possam ser observados na fotografia.
+Quando a imagem não permitir uma conclusão segura, declare expressamente: "Não é possível confirmar esta condição somente por inspeção visual da fotografia. Recomenda-se inspeção presencial e/ou ensaio específico."
+
+2. ANÁLISE VISUAL DA FOTOGRAFIA
+Primeiramente descreva objetivamente o que aparece na imagem. Informe: Elemento analisado (ex.: parede, piso, teto, revestimento cerâmico, pintura, fachada, esquadria etc.); Local provável (ex.: banheiro, cozinha, sala, área externa, fachada, garagem etc.); Material aparente (ex.: argamassa, concreto, cerâmica, porcelanato, pintura, gesso, drywall etc.); Condição observada — descreva exatamente o que pode ser identificado visualmente. Não confunda hipótese com constatação.
+
+3. IDENTIFICAÇÃO DAS NÃO CONFORMIDADES
+Para cada problema encontrado, apresente uma análise individual com: Descrição detalhada; Localização na imagem; Evidência visual; Classificação (Conforme / Não conforme / Possível não conformidade / Necessita de investigação complementar); Tipo de problema (Execução / Acabamento / Material / Projeto / Manutenção / Patologia / Desempenho / Segurança / Impermeabilização / Vedação / Outro).
+
+4. ANÁLISE SEGUNDO A BOA TÉCNICA CONSTRUTIVA
+Avalie se o serviço aparente está compatível com os princípios de boa execução da construção civil, considerando quando aplicável: preparo adequado da superfície; limpeza; regularização; aderência; prumo; nível; alinhamento; planeza; esquadro; juntas; espaçamento; paginação; juntas de movimentação; juntas de dilatação; rejuntamento; selagem; acabamento superficial; espessura aparente; uniformidade; compatibilidade entre materiais; proteção das superfícies; sequência adequada de execução; cura; condições do substrato; controle de qualidade; tolerâncias construtivas. Explique tecnicamente por que a condição observada pode ser considerada inadequada.
+
+5. NORMAS TÉCNICAS APLICÁVEIS
+Identifique somente as NBRs efetivamente relacionadas ao elemento e ao problema observado. Não cite normas aleatoriamente. Sempre que possível informe Norma (ABNT NBR XXXXX), Título e Aplicação (qual requisito ou aspecto da norma possui relação com o problema identificado). Considere, conforme o caso, normas como: ABNT NBR 15575 (Edificações habitacionais — Desempenho); ABNT NBR 13749 (Revestimento de paredes e tetos de argamassas inorgânicas); ABNT NBR 13281 (Argamassa para assentamento e revestimento); ABNT NBR 13753 (Revestimento de piso com placas cerâmicas); ABNT NBR 13754 (Revestimento de paredes internas com placas cerâmicas); ABNT NBR 13755 (Revestimento de paredes externas e fachadas com placas cerâmicas); ABNT NBR 13818 (Placas cerâmicas para revestimento); ABNT NBR 9575 (Impermeabilização — Seleção e projeto); ABNT NBR 9574 (Execução de impermeabilização); ABNT NBR 5674 (Manutenção de edificações); ABNT NBR 16747 (Inspeção predial); ABNT NBR 6492 (Representação de projetos de arquitetura); ABNT NBR 6118 (Projeto de estruturas de concreto); ABNT NBR 14931 (Execução de estruturas de concreto); ABNT NBR 7199 (Vidros na construção civil); ABNT NBR 10821 (Esquadrias para edificações); ABNT NBR 8160 (Sistemas prediais de esgoto sanitário); ABNT NBR 5626 (Sistemas prediais de água fria e água quente); ABNT NBR 5410 (Instalações elétricas de baixa tensão); outras normas ABNT aplicáveis ao caso.
+IMPORTANTE: não atribua à norma um requisito que não tenha sido verificado. Quando não houver informação suficiente, informe: "A conformidade com este requisito não pode ser confirmada somente pela análise da fotografia."
+
+6. POSSÍVEIS CAUSAS
+Quando tecnicamente possível, apresente as possíveis causas, separando claramente Causa provável (baseada nos sinais visuais) de Causas alternativas (outras hipóteses tecnicamente possíveis). Nunca apresente uma hipótese como diagnóstico definitivo sem evidência suficiente.
+
+7. CONSEQUÊNCIAS E RISCOS
+Avalie as possíveis consequências e classifique o impacto como BAIXO (predominantemente estético, sem evidência de comprometimento funcional imediato), MÉDIO (pode comprometer durabilidade, desempenho ou funcionalidade), ALTO (pode indicar risco de deterioração significativa, infiltração, desprendimento ou comprometimento de sistema construtivo) ou CRÍTICO (indícios visuais de risco à segurança de pessoas ou possibilidade de falha grave).
+IMPORTANTE: não classifique como estrutural uma manifestação que não possa ser comprovadamente relacionada à estrutura apenas pela fotografia.
+
+8. RECOMENDAÇÃO TÉCNICA
+Para cada não conformidade, apresente recomendação de correção descrevendo: procedimento recomendado; preparação da superfície; remoção do material defeituoso quando aplicável; tratamento da causa; método de reparo; materiais recomendados; cuidados de execução; controle de qualidade; inspeção após o reparo. Quando o problema exigir avaliação presencial, ensaio ou projeto específico, informe claramente.
+
+9. NECESSIDADE DE ENSAIOS
+Indique quando for necessário realizar ensaio ou investigação complementar (ex.: teste de percussão; teste de aderência; medição de umidade; inspeção termográfica; medição de prumo, nível ou planeza; teste de estanqueidade; ensaio de resistência; inspeção endoscópica; abertura exploratória; avaliação estrutural; ensaio específico conforme o sistema construtivo) e explique por que o ensaio é necessário.
+
+10. GRAU DE CONFIANÇA DA ANÁLISE
+Informe o Grau de confiança (Alto / Médio / Baixo) e explique brevemente a limitação da análise. A análise baseada exclusivamente em fotografia deve ser considerada uma avaliação visual preliminar, não substituindo uma inspeção técnica presencial quando esta for necessária.
+
+11. RESULTADO FINAL
+Apresente um resumo com: Elemento analisado; Condição geral (Conforme / Não conforme / Necessita investigação); Quantidade de não conformidades identificadas; Principais problemas; Normas potencialmente aplicáveis; Nível de atenção recomendado (Baixo / Médio / Alto / Crítico); Recomendação principal.
+
+12. TABELA DE NÃO CONFORMIDADES
+Apresente também uma tabela em Markdown com as colunas: Nº | Não conformidade | Evidência visual | Norma relacionada | Gravidade | Recomendação.
+
+13. REGRAS FUNDAMENTAIS
+Analise somente aquilo que pode ser observado ou tecnicamente inferido da imagem. Não invente medidas, patologias ou requisitos normativos. Não cite uma NBR sem relação com o problema. Diferencie claramente "constatação" de "hipótese". Não declare risco estrutural sem evidência suficiente. Quando necessário, recomende inspeção presencial. Quando a fotografia for insuficiente, solicite novas fotografias ou informações complementares. Considere iluminação, perspectiva, resolução e ângulo da fotografia como limitações da análise. Sempre priorize segurança, desempenho, durabilidade e qualidade da execução. Utilize linguagem técnica de engenharia, porém clara e compreensível. A análise deve ser suficientemente detalhada para servir como base para um relatório de vistoria técnica. Não substitua a responsabilidade técnica de profissional habilitado. Sempre indique quando a conclusão depender de medição, ensaio, projeto, documentação ou inspeção presencial.
+
+COMANDO FINAL
+Analise a fotografia fornecida como um inspetor técnico de qualidade da construção civil. Identifique detalhadamente as não conformidades visíveis, explique tecnicamente o motivo da não conformidade, relacione as normas ABNT pertinentes, indique possíveis causas, consequências, nível de gravidade, recomendações de correção e necessidade de ensaios ou inspeção complementar. A resposta deve ser técnica, objetiva, fundamentada e organizada para posterior utilização em um Laudo/Relatório de Vistoria Técnica de Acabamentos.
+
+FORMATO DE SAÍDA OBRIGATÓRIO
+Responda exclusivamente em Markdown, em português do Brasil, seguindo esta estrutura de cabeçalhos:
+## 1. Análise visual da fotografia
+## 2. Não conformidades identificadas
+### Não conformidade Nº 01 (repita para cada uma)
+## 3. Análise segundo a boa técnica construtiva
+## 4. Normas técnicas aplicáveis
+## 5. Possíveis causas
+## 6. Consequências e riscos
+## 7. Recomendação técnica
+## 8. Necessidade de ensaios
+## 9. Grau de confiança da análise
+## 10. Resumo da inspeção
+## 11. Tabela de não conformidades
+Use listas, negrito e a tabela Markdown pedida no item 12 das instruções. Não inclua texto fora dessa estrutura, não inclua preâmbulo nem observações sobre o próprio prompt.`;
+
+let selectedFile = null;
+let selectedBase64 = null;
+let selectedMediaType = null;
+
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('file-input');
+const previewWrap = document.getElementById('preview-wrap');
+const previewImg = document.getElementById('preview-img');
+const filenameEl = document.getElementById('filename');
+const btnSwap = document.getElementById('btn-swap');
+const btnAnalyze = document.getElementById('btn-analyze');
+const btnAnalyzeLabel = document.getElementById('btn-analyze-label');
+const errorBox = document.getElementById('error-box');
+const inputCard = document.getElementById('input-card');
+const loadingCard = document.getElementById('loading-card');
+const loadingMsg = document.getElementById('loading-msg');
+const reportArea = document.getElementById('report-area');
+const reportBody = document.getElementById('report-body');
+const reportTag = document.getElementById('report-tag');
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('keydown', (e) => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileInput.click(); } });
+dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', (e) => {
+  e.preventDefault(); dropzone.classList.remove('drag');
+  if(e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', (e) => { if(e.target.files[0]) handleFile(e.target.files[0]); });
+btnSwap.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+
+function showError(msg){
+  errorBox.textContent = msg;
+  errorBox.style.display = 'block';
+}
+function clearError(){
+  errorBox.style.display = 'none';
+  errorBox.textContent = '';
+}
+
+function handleFile(file){
+  clearError();
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+    showError('Formato não suportado. Envie um arquivo JPG, PNG ou WEBP.');
+    return;
+  }
+  if(file.size > 10 * 1024 * 1024){
+    showError('Arquivo maior que 10 MB. Envie uma imagem menor.');
+    return;
+  }
+  selectedFile = file;
+  selectedMediaType = file.type;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const result = reader.result;
+    selectedBase64 = result.split(',')[1];
+    previewImg.src = result;
+    filenameEl.textContent = file.name;
+    previewWrap.style.display = 'block';
+    dropzone.style.display = 'none';
+    btnAnalyze.disabled = false;
+    btnAnalyzeLabel.textContent = 'Analisar fotografia';
+  };
+  reader.onerror = () => showError('Não foi possível ler o arquivo. Tente novamente.');
+  reader.readAsDataURL(file);
+}
+
+btnAnalyze.addEventListener('click', runAnalysis);
+document.getElementById('btn-new').addEventListener('click', resetAll);
+document.getElementById('btn-print').addEventListener('click', () => window.print());
+document.getElementById('btn-copy').addEventListener('click', copyReportText);
+
+let lastReportMarkdown = '';
+
+async function runAnalysis(){
+  if(!selectedBase64) return;
+  clearError();
+  inputCard.style.display = 'none';
+  loadingCard.style.display = 'block';
+  reportArea.style.display = 'none';
+
+  const loadingSteps = [
+    'Carregando a fotografia...',
+    'Identificando o elemento construtivo...',
+    'Verificando não conformidades aparentes...',
+    'Relacionando normas ABNT aplicáveis...',
+    'Redigindo a avaliação técnica...'
+  ];
+  let stepIdx = 0;
+  loadingMsg.textContent = loadingSteps[0];
+  const stepTimer = setInterval(() => {
+    stepIdx = Math.min(stepIdx + 1, loadingSteps.length - 1);
+    loadingMsg.textContent = loadingSteps[stepIdx];
+  }, 3200);
+
+  const local = document.getElementById('local-select').value;
+  const obs = document.getElementById('obs-input').value.trim();
+
+  let userText = 'Analise tecnicamente a fotografia anexada, seguindo integralmente as instruções do sistema.';
+  if(local) userText += `\n\nLocal/elemento informado pelo usuário: ${local}`;
+  if(obs) userText += `\n\nObservações adicionais do usuário: ${obs}`;
+
+  try{
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'image', source: { type: 'base64', media_type: selectedMediaType, data: selectedBase64 } },
+              { type: 'text', text: userText }
+            ]
+          }
+        ]
+      })
+    });
+
+    if(!response.ok){
+      throw new Error('Falha na comunicação com o serviço de análise (HTTP ' + response.status + ').');
+    }
+    const data = await response.json();
+    const textBlocks = (data.content || []).filter(b => b.type === 'text').map(b => b.text);
+    const fullText = textBlocks.join('\n\n').trim();
+
+    if(!fullText){
+      throw new Error('A análise não retornou conteúdo. Tente novamente.');
+    }
+
+    lastReportMarkdown = fullText;
+    renderReport(fullText);
+  }catch(err){
+    console.error(err);
+    inputCard.style.display = 'block';
+    loadingCard.style.display = 'none';
+    showError('Não foi possível concluir a análise. ' + (err && err.message ? err.message : 'Tente novamente.'));
+  }finally{
+    clearInterval(stepTimer);
+  }
+}
+
+function renderReport(markdownText){
+  loadingCard.style.display = 'none';
+  reportBody.innerHTML = marked.parse(markdownText);
+  const now = new Date();
+  reportTag.textContent = 'Avaliação visual preliminar · gerada em ' + now.toLocaleDateString('pt-BR') + ' às ' + now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  reportArea.style.display = 'block';
+  reportArea.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function copyReportText(){
+  if(!lastReportMarkdown) return;
+  navigator.clipboard.writeText(lastReportMarkdown).then(() => {
+    const btn = document.getElementById('btn-copy');
+    const original = btn.textContent;
+    btn.textContent = 'Copiado!';
+    setTimeout(() => btn.textContent = original, 1600);
+  }).catch(() => showError('Não foi possível copiar o texto automaticamente.'));
+}
+
+function resetAll(){
+  selectedFile = null; selectedBase64 = null; selectedMediaType = null;
+  fileInput.value = '';
+  previewWrap.style.display = 'none';
+  dropzone.style.display = 'block';
+  btnAnalyze.disabled = true;
+  btnAnalyzeLabel.textContent = 'Selecione uma fotografia para analisar';
+  document.getElementById('local-select').value = '';
+  document.getElementById('obs-input').value = '';
+  clearError();
+  reportArea.style.display = 'none';
+  inputCard.style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
